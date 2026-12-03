@@ -733,14 +733,10 @@
             <div class="countdown" role="timer" aria-label="Обратный отсчёт до начала мероприятия">
                 <p class="countdown-label" id="countdown-label">До начала осталось</p>
                 <div class="countdown-grid">
-                    <div class="countdown-unit"><span class="countdown-value"
-                            id="countdown-days">--</span><small>дней</small></div>
-                    <div class="countdown-unit"><span class="countdown-value"
-                            id="countdown-hours">--</span><small>часов</small></div>
-                    <div class="countdown-unit"><span class="countdown-value"
-                            id="countdown-minutes">--</span><small>минут</small></div>
-                    <div class="countdown-unit"><span class="countdown-value"
-                            id="countdown-seconds">--</span><small>секунд</small></div>
+                    <div class="countdown-unit"><span class="countdown-value" id="countdown-days">--</span><small>дней по календарю</small></div>
+                    <div class="countdown-unit"><span class="countdown-value" id="countdown-hours">--</span><small>часов</small></div>
+                    <div class="countdown-unit"><span class="countdown-value" id="countdown-minutes">--</span><small>минут</small></div>
+                    <div class="countdown-unit"><span class="countdown-value" id="countdown-seconds">--</span><small>секунд</small></div>
                 </div>
             </div>
         </section>
@@ -767,6 +763,12 @@
             second: "2-digit",
             hourCycle: "h23"
         });
+        const karagandaDate = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Almaty",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        });
 
         const hourHand = document.querySelector(".clock-hand-hour");
         const minuteHand = document.querySelector(".clock-hand-minute");
@@ -779,6 +781,7 @@
         const millisecondsPerDay = 24 * 60 * 60 * 1000;
         const millisecondsPerHour = 60 * 60 * 1000;
         const millisecondsPerMinute = 60 * 1000;
+        const eventDateAtMidnight = Date.UTC(2026, 11, 11);
 
         function updateClockAndCountdown() {
             const now = new Date();
@@ -794,7 +797,15 @@
             secondHand.style.transform = `rotate(${seconds * 6}deg)`;
 
             const remaining = Math.max(0, eventTime - now.getTime());
-            const days = Math.floor(remaining / millisecondsPerDay);
+            const dateParts = Object.fromEntries(
+                karagandaDate.formatToParts(now).map(({ type, value }) => [type, value])
+            );
+            const todayAtMidnight = Date.UTC(
+                Number(dateParts.year),
+                Number(dateParts.month) - 1,
+                Number(dateParts.day)
+            );
+            const days = Math.max(0, Math.round((eventDateAtMidnight - todayAtMidnight) / millisecondsPerDay));
             const hoursLeft = Math.floor((remaining % millisecondsPerDay) / millisecondsPerHour);
             const minutesLeft = Math.floor((remaining % millisecondsPerHour) / millisecondsPerMinute);
             const secondsLeft = Math.floor((remaining % millisecondsPerMinute) / 1000);
@@ -811,6 +822,7 @@
 
         updateClockAndCountdown();
         window.setInterval(updateClockAndCountdown, 1000);
+
     </script>
 </body>
 
